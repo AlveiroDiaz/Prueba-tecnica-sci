@@ -6,12 +6,11 @@ API REST en **ASP.NET Core 8** para la gestión de Productos, con acceso a datos
 
 - [Arquitectura](#arquitectura)
 - [Stack técnico](#stack-técnico)
-- [Requisitos previos](#requisitos-previos)
-- [1. Base de datos](#1-base-de-datos)
-- [2. Configuración de la API](#2-configuración-de-la-api)
-- [3. Ejecutar el proyecto](#3-ejecutar-el-proyecto)
-- [4. Endpoints](#4-endpoints)
-- [5. Ejecutar los tests](#5-ejecutar-los-tests)
+- [Cómo ejecutar el proyecto](#cómo-ejecutar-el-proyecto)
+  - [Opción A: Docker Compose (recomendada)](#opción-a-docker-compose-recomendada)
+  - [Opción B: manual, con SQL Server local](#opción-b-manual-con-sql-server-local)
+- [Endpoints](#endpoints)
+- [Ejecutar los tests](#ejecutar-los-tests)
 - [Decisiones de diseño](#decisiones-de-diseño)
 
 ## Arquitectura
@@ -27,10 +26,12 @@ ProductsApi.sln
 │   └── ProductsApi.API             → Web API (Controllers), middleware, Swagger
 ├── tests/
 │   └── ProductsApi.Application.Tests → Tests unitarios de la capa de servicios (xUnit + Moq)
-└── database/
-    ├── 01_CreateDatabase.sql
-    ├── 02_StoredProcedures.sql
-    └── 03_SeedData.sql (opcional)
+├── database/
+│   ├── 01_CreateDatabase.sql
+│   ├── 02_StoredProcedures.sql
+│   └── 03_SeedData.sql (opcional)
+├── Dockerfile                      → Build multi-stage de la API para contenedor
+└── docker-compose.yml              → Levanta SQL Server + inicializa la BD + corre la API
 ```
 
 Flujo de dependencias: `API → Application → Domain` y `Infrastructure → Application → Domain`. La API depende de abstracciones (`IProductService`, `IProductRepository`, `ICurrencyExchangeService`), nunca de sus implementaciones concretas.
@@ -47,15 +48,52 @@ Flujo de dependencias: `API → Application → Domain` y `Infrastructure → Ap
 | Documentación | Swagger / OpenAPI |
 | Tests | xUnit + Moq |
 
-## Requisitos previos
+## Cómo ejecutar el proyecto
 
+Hay dos formas de levantar el proyecto. La opción A no requiere tener SQL Server instalado; la B sí.
+
+### Opción A: Docker Compose (recomendada)
+
+**Requisitos**: [Docker Desktop](https://www.docker.com/products/docker-desktop/) corriendo. No necesitas .NET SDK ni SQL Server instalados.
+
+```bash
+docker compose up -d --build
+```
+
+Esto levanta 3 contenedores, en orden:
+
+1. **`sqlserver`** — SQL Server 2022 Developer Edition (gratuita), expuesto en `localhost:1433`.
+2. **`db-init`** — espera a que `sqlserver` esté sano y ejecuta los 3 scripts de `database/` (crea la BD, los Stored Procedures y los datos de ejemplo). Termina y sale con código 0; es normal verlo como "Exited" en `docker ps`.
+3. **`api`** — compila y corre la Web API, esperando a que `db-init` haya terminado. Publicada en `http://localhost:8080`.
+
+Verifica que todo quedó arriba:
+
+```bash
+docker compose ps
+```
+
+La API queda en `http://localhost:8080` y Swagger UI en:
+
+```
+http://localhost:8080/swagger
+```
+
+La contraseña del usuario `sa` usada por los contenedores es `Products@Api2026` por defecto (variable `SA_PASSWORD`, ver `docker-compose.yml`); solo aplica dentro de tu Docker local, no se expone a nada externo. Puedes cambiarla exportando `SA_PASSWORD` antes de levantar el stack.
+
+Para bajar todo (y borrar los datos del contenedor de SQL Server):
+
+```bash
+docker compose down -v
+```
+
+### Opción B: manual, con SQL Server local
+
+**Requisitos**:
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- SQL Server (local, Express o Docker) o SQL Server LocalDB
+- SQL Server (local, Express, Developer o LocalDB) con `sqlcmd` disponible
 - (Opcional) [Azure Data Studio](https://azure.microsoft.com/products/data-studio) / SSMS para ejecutar los scripts SQL
 
-## 1. Base de datos
-
-Ejecuta los scripts en `database/` **en orden**, contra tu instancia de SQL Server:
+**1. Base de datos** — ejecuta los scripts en `database/` **en orden**, contra tu instancia de SQL Server:
 
 ```bash
 sqlcmd -S <tu_servidor> -i database/01_CreateDatabase.sql
@@ -65,14 +103,9 @@ sqlcmd -S <tu_servidor> -i database/03_SeedData.sql   # opcional, datos de ejemp
 
 También puedes abrir cada archivo en SSMS / Azure Data Studio y ejecutarlo (`F5`) contra tu servidor.
 
-Esto crea:
-- La base de datos `ProductsDb`
-- La tabla `dbo.Products` (`Id`, `Name`, `Description`, `Price`, `CreatedDate`)
-- Los Stored Procedures: `sp_Product_Create`, `sp_Product_GetAll`, `sp_Product_GetById`, `sp_Product_Update`, `sp_Product_Delete`
+Esto crea la base de datos `ProductsDb`, la tabla `dbo.Products` (`Id`, `Name`, `Description`, `Price`, `CreatedDate`) y los Stored Procedures `sp_Product_Create`, `sp_Product_GetAll`, `sp_Product_GetById`, `sp_Product_Update`, `sp_Product_Delete`.
 
-## 2. Configuración de la API
-
-Edita `src/ProductsApi.API/appsettings.json` (o mejor, usa `appsettings.Development.json` / user-secrets para no versionar credenciales) con tu cadena de conexión:
+**2. Configuración** — edita `src/ProductsApi.API/appsettings.json` (o mejor, usa user-secrets para no versionar credenciales) con tu cadena de conexión:
 
 ```json
 {
@@ -95,28 +128,17 @@ dotnet user-secrets init
 dotnet user-secrets set "ConnectionStrings:ProductsDb" "Server=localhost;Database=ProductsDb;Trusted_Connection=True;TrustServerCertificate=True;"
 ```
 
-## 3. Ejecutar el proyecto
+**3. Ejecutar**:
 
 ```bash
-# Restaurar dependencias
 dotnet restore
-
-# Compilar toda la solución
 dotnet build
-
-# Ejecutar la API
 dotnet run --project src/ProductsApi.API
 ```
 
-La API queda disponible en `https://localhost:{puerto}` y Swagger UI en:
+La API queda disponible en `https://localhost:{puerto}` y Swagger UI en `https://localhost:{puerto}/swagger` (el puerto exacto se imprime en consola al iniciar; también configurable en `src/ProductsApi.API/Properties/launchSettings.json`).
 
-```
-https://localhost:{puerto}/swagger
-```
-
-(el puerto exacto se imprime en consola al iniciar; también configurable en `src/ProductsApi.API/Properties/launchSettings.json`).
-
-## 4. Endpoints
+## Endpoints
 
 ### Productos (CRUD vía Stored Procedures)
 
@@ -147,7 +169,14 @@ Ejemplo `POST /api/products`:
 
 Este último endpoint es el **caso de uso real** que integra el CRUD de Productos con el consumo de la API pública: obtiene el producto desde la base de datos (Stored Procedure) y su precio en USD se convierte en vivo a la moneda solicitada.
 
-## 5. Ejecutar los tests
+Ejemplo probado contra el stack de Docker Compose:
+
+```bash
+curl "http://localhost:8080/api/products/1/converted-price?targetCurrency=EUR"
+# {"id":1,"name":"Wireless Mouse","price":19.99,"baseCurrency":"USD","targetCurrency":"EUR","exchangeRate":0.867784,"convertedPrice":17.35,...}
+```
+
+## Ejecutar los tests
 
 ```bash
 dotnet test
@@ -166,3 +195,4 @@ Incluye tests unitarios de `ProductService` (capa Application) con el repositori
 - **Adapter para la API externa** (`ICurrencyExchangeService`): aísla el detalle de `open.er-api.com` detrás de una interfaz, para poder cambiar de proveedor sin tocar el resto del código.
 - **Typed HttpClient + Polly**: reintentos con backoff exponencial ante fallos transitorios de la API externa.
 - **Middleware de manejo de excepciones**: captura errores no controlados y devuelve respuestas `ProblemDetails` consistentes.
+- **Docker Compose de 3 servicios** (`sqlserver` → `db-init` → `api`, encadenados con `depends_on`/healthchecks): permite levantar todo el stack con un solo comando, sin depender de tener SQL Server instalado en la máquina del evaluador. Los scripts SQL que corre `db-init` son los mismos de `database/`, no hay una versión paralela.
