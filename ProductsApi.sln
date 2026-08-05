@@ -1,0 +1,64 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34309.116
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ProductsApi.Domain", "src\ProductsApi.Domain\ProductsApi.Domain.csproj", "{97722CA7-6EC9-4290-8AA7-5AF0BB5029D1}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ProductsApi.Application", "src\ProductsApi.Application\ProductsApi.Application.csproj", "{C6D50A50-6FE0-46B6-A501-692618F34C15}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ProductsApi.Infrastructure", "src\ProductsApi.Infrastructure\ProductsApi.Infrastructure.csproj", "{D5BAEBDF-DF0D-4D93-9350-D1F57F4FBBE1}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ProductsApi.API", "src\ProductsApi.API\ProductsApi.API.csproj", "{2E4C651D-5B74-4CFD-9780-811FAC688265}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ProductsApi.Application.Tests", "tests\ProductsApi.Application.Tests\ProductsApi.Application.Tests.csproj", "{0C75DF4A-2DDF-4448-8DD6-C62B3AE7B226}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{3A7C6B6A-1B1B-4B1B-9B1B-3A7C6B6A1B1B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{4B8C7C6B-2C2C-4C2C-8C2C-4B8C7C6B2C2C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "database", "database", "{5C9D8D7C-3D3D-4D3D-7D3D-5C9D8D7C3D3D}"
+	ProjectSection(SolutionItems) = preProject
+		database\01_CreateDatabase.sql = database\01_CreateDatabase.sql
+		database\02_StoredProcedures.sql = database\02_StoredProcedures.sql
+		database\03_SeedData.sql = database\03_SeedData.sql
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{97722CA7-6EC9-4290-8AA7-5AF0BB5029D1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{97722CA7-6EC9-4290-8AA7-5AF0BB5029D1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{97722CA7-6EC9-4290-8AA7-5AF0BB5029D1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{97722CA7-6EC9-4290-8AA7-5AF0BB5029D1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C6D50A50-6FE0-46B6-A501-692618F34C15}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C6D50A50-6FE0-46B6-A501-692618F34C15}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C6D50A50-6FE0-46B6-A501-692618F34C15}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C6D50A50-6FE0-46B6-A501-692618F34C15}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D5BAEBDF-DF0D-4D93-9350-D1F57F4FBBE1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D5BAEBDF-DF0D-4D93-9350-D1F57F4FBBE1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D5BAEBDF-DF0D-4D93-9350-D1F57F4FBBE1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D5BAEBDF-DF0D-4D93-9350-D1F57F4FBBE1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2E4C651D-5B74-4CFD-9780-811FAC688265}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2E4C651D-5B74-4CFD-9780-811FAC688265}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2E4C651D-5B74-4CFD-9780-811FAC688265}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2E4C651D-5B74-4CFD-9780-811FAC688265}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0C75DF4A-2DDF-4448-8DD6-C62B3AE7B226}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0C75DF4A-2DDF-4448-8DD6-C62B3AE7B226}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0C75DF4A-2DDF-4448-8DD6-C62B3AE7B226}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0C75DF4A-2DDF-4448-8DD6-C62B3AE7B226}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{97722CA7-6EC9-4290-8AA7-5AF0BB5029D1} = {3A7C6B6A-1B1B-4B1B-9B1B-3A7C6B6A1B1B}
+		{C6D50A50-6FE0-46B6-A501-692618F34C15} = {3A7C6B6A-1B1B-4B1B-9B1B-3A7C6B6A1B1B}
+		{D5BAEBDF-DF0D-4D93-9350-D1F57F4FBBE1} = {3A7C6B6A-1B1B-4B1B-9B1B-3A7C6B6A1B1B}
+		{2E4C651D-5B74-4CFD-9780-811FAC688265} = {3A7C6B6A-1B1B-4B1B-9B1B-3A7C6B6A1B1B}
+		{0C75DF4A-2DDF-4448-8DD6-C62B3AE7B226} = {4B8C7C6B-2C2C-4C2C-8C2C-4B8C7C6B2C2C}
+	EndGlobalSection
+EndGlobal
